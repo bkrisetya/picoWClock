@@ -13,15 +13,19 @@ def at(s): return datetime.strptime(s,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timez
 def test_wording_and_uk_time():
     now=at('2026-12-08T10:46:50Z')
     assert f.render({'event_type':'usb_up','utc':'2026-12-08T10:46:38Z','estimated':False},now)==\
-        'Dock: laptop connected\n10:46 GMT, Tuesday 08122026'
+        'Dock: laptop connected\n10:46 GMT today, Tue 08/12/2026'
     # BST applies in summer; the date follows the UK day, not the UTC day.
     assert f.render({'event_type':'usb_down','utc':'2026-07-01T23:30:00Z'},at('2026-07-01T23:30:30Z'))==\
-        'Dock: laptop disconnected or asleep\n00:30 BST, Thursday 02072026'
+        'Dock: laptop disconnected or asleep\n00:30 BST today, Thu 02/07/2026'
 
 def test_estimated_late_and_unknown():
     text=f.render({'event_type':'usb_down','utc':'2026-12-08T09:00:00Z','estimated':True},at('2026-12-08T09:03:10Z'))
-    assert text=='Dock: laptop disconnected or asleep\nabout 09:00 GMT, Tuesday 08122026\nSent 3 min late', text
-    assert f.render({'event_type':'usb_up','utc':'2026-12-06T09:00:00Z'},at('2026-12-08T10:30:00Z')).endswith('Sent 2 days late')
+    assert text=='Dock: laptop disconnected or asleep\nabout 09:00 GMT today, Tue 08/12/2026\nSent 3 min late', text
+    assert f.render({'event_type':'usb_up','utc':'2026-12-06T09:00:00Z'},at('2026-12-08T10:30:00Z'))==\
+        'Dock: laptop connected\n09:00 GMT, Sun 06/12/2026\nSent 2 days late'
+    # 'Yesterday' follows the UK day of the event, not the delay length.
+    assert f.render({'event_type':'usb_down','utc':'2026-12-07T23:00:00Z'},at('2026-12-08T00:10:00Z'))==\
+        'Dock: laptop disconnected or asleep\n23:00 GMT yesterday, Mon 07/12/2026\nSent 1 h 10 min late'
     assert f.render({'event_type':'usb_up','utc':None},at('2026-12-08T10:00:00Z'))==\
         'Dock: laptop connected\nTime unknown (the Pico clock had not synced yet)'
     assert f.render({'event_type':'other','utc':'2026-12-08T09:00:00Z'},at('2026-12-08T09:00:00Z')) is None
@@ -30,7 +34,7 @@ def test_estimated_late_and_unknown():
 def test_firmware_before_08122026():
     now=at('2026-12-08T10:46:50Z')
     assert f.render({'event_type':'usb_up','when':'2026-12-08T10:46:38Z','note':''},now)==\
-        'Dock: laptop connected\n10:46 GMT, Tuesday 08122026'
+        'Dock: laptop connected\n10:46 GMT today, Tue 08/12/2026'
     assert f.render({'event_type':'usb_up','when':'2026-12-08T10:40:00Z (estimated)','note':'Delayed'},now).startswith(
         'Dock: laptop connected\nabout 10:40 GMT')
     assert f.render({'event_type':'usb_up','when':'Time not recorded (Pico clock was not synchronised)'},now).endswith('Time unknown (the Pico clock had not synced yet)')

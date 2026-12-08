@@ -55,7 +55,10 @@ def render(payload, now):
     if at is None:
         return head + '\nTime unknown (the Pico clock had not synced yet)'
     local = at.astimezone(UK)
-    line = ('about ' if estimated else '') + local.strftime('%H:%M %Z, %A %d%m%Y')
+    days = (now.astimezone(UK).date() - local.date()).days
+    day = {0: ' today', 1: ' yesterday'}.get(days, '')
+    line = (('about ' if estimated else '') + local.strftime('%H:%M %Z') + day
+            + local.strftime(', %a %d/%m/%Y'))
     late = (now - at).total_seconds()
     if late >= 120:
         line += '\nSent {} late'.format(duration(late))

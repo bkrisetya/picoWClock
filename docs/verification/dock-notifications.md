@@ -51,4 +51,7 @@ read showed no prompt or traceback.
   route: `delivered` to topic 201237.
 - 11:20 GMT: labelled `usb_up` test sent by the Pico itself over its own Wi-Fi
   with the new code: `delivered`.
+- 11:26 GMT: date changed from `Tuesday 08122026` (hard to read) to
+  `today, Tue 08/12/2026`, with `yesterday` where true. Receiver-only change;
+  labelled `usb_up` test `delivered`.
 - Not yet observed: a real unplug and replug with the new code.

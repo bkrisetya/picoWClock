@@ -113,7 +113,7 @@ topic. Example:
 
 ```text
 Dock: laptop disconnected or asleep
-10:46 GMT, Tuesday 08122026
+10:46 GMT today, Tue 08/12/2026
 ```
 
 - Only changes are sent: up after down (or after no known state), and down
@@ -122,8 +122,8 @@ Dock: laptop disconnected or asleep
 - The Pico sends facts only: `event_type` (`usb_up`/`usb_down`), `utc` (or
   `null` if its clock had not synced) and `estimated`. The receiver script
   `receiver/pico-dock-format.py` (installed as
-  `~/.hermes/scripts/pico-dock-format.py`) writes UK local time (GMT/BST), the
-  DDMMYYYY date, "about" for estimated times and "Sent N late" when delivery
+  `~/.hermes/scripts/pico-dock-format.py`) writes UK local time (GMT/BST), "today" or
+  "yesterday" where true, the date as DD/MM/YYYY, "about" for estimated times and "Sent N late" when delivery
   was delayed. Wording changes need no USB redeploy.
 - The history files are the outbox. `dock-notify-cursor.json` (at most 128
   bytes) records the last acknowledged change; only a `delivered` reply moves
