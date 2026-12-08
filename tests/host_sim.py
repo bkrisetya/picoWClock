@@ -81,7 +81,7 @@ setattr(history_module, 'open', fake_open)
 
 def history_stat(path):
     if path not in written:
-        raise FileNotFoundError(path)
+        raise FileNotFoundError(2, path)
     return (0, 0, 0, 0, 0, 0, len(written[path]))
 
 

@@ -758,6 +758,31 @@ def render(screen):
 # A suspended link is not proof that a laptop was physically unplugged.
 dock_log = None
 dock_log_error = None
+dock_notify = None
+dock_notify_error = None
+
+
+def init_dock_notify():
+    global dock_notify, dock_notify_error
+    try:
+        from NOTIFY_CONFIG import NOTIFY
+    except ImportError:
+        return
+    try:
+        from docknotify import DockNotify
+        dock_notify = DockNotify(NOTIFY)
+    except Exception as e:
+        dock_notify_error = type(e).__name__
+
+
+def notify_tick():
+    if dock_notify is None:
+        return
+    try:
+        online = wifi_connected() and time.gmtime()[0] >= MIN_PLAUSIBLE_YEAR
+        dock_notify.tick(mono_ms(), online)
+    except Exception as e:
+        dock_notify.error = type(e).__name__
 
 
 def init_dock_log():
@@ -805,6 +830,7 @@ try:
     # ---------------- startup ----------------
     synced = False
     init_dock_log()
+    init_dock_notify()
     dock_tick()
     wifi_ok = connect_wifi(show=True)
     if wifi_ok:
@@ -853,6 +879,7 @@ try:
 
         render(screen)
         dock_tick()
+        notify_tick()
 
         if mono_ms() - last_net >= 1000 and mono_ms() - last_input >= NET_QUIET_MS:
             last_net = mono_ms()

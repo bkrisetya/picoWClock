@@ -41,7 +41,8 @@ No real physical laptop unplug/replug test was performed. Sleep, selective
 suspend, dock resets and power loss are not distinguishable from physical
 attachment from this USB endpoint alone. A sudden power cut has no exact final
 event; times while the board was off remain unknown. The log is local and is
-retrieved over temporary USB access, not automatically sent to Telegram.
+retrieved over temporary USB access. Superseded in part on 08122026: changes
+are now also sent to Telegram; see `dock-notifications.md`.
 
 Target-side diagnostic staging and test files were removed. The temporary
 previous main was checksum-checked and removed after successful state/hash

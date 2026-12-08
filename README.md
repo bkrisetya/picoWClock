@@ -102,15 +102,43 @@ exact recorded shutdown time. This is a convenience log, not a security audit.
 Ask Hermes for the history when the Pico is temporarily accessible over USB.
 Retrieval uses the state-preserving diagnostic workflow, without resetting the
 clock or running a host updater. The two JSONL files are the complete local
-record; no remote reporting service has been installed. A logger failure stops
-only history for that run; `dock_log.error` or `dock_log_error` is readable during
-diagnostics while the clock continues.
+record. A logger failure stops only history for that run; `dock_log.error` or
+`dock_log_error` is readable during diagnostics while the clock continues.
+
+## Dock change notifications
+
+Over its own Wi-Fi, the Pico sends each dock **change** to the sm-pi Hermes
+webhook route `pico-dock`, which forwards it without an LLM to the Pico Telegram
+topic. Example:
+
+```text
+Dock: laptop disconnected or asleep
+10:46 GMT, Tuesday 08122026
+```
+
+- Only changes are sent: up after down (or after no known state), and down
+  after up. A repeat after a Pico restart is skipped. "Disconnected or asleep"
+  is deliberate, because sleep and unplug look the same to the Pico.
+- The Pico sends facts only: `event_type` (`usb_up`/`usb_down`), `utc` (or
+  `null` if its clock had not synced) and `estimated`. The receiver script
+  `receiver/pico-dock-format.py` (installed as
+  `~/.hermes/scripts/pico-dock-format.py`) writes UK local time (GMT/BST), the
+  DDMMYYYY date, "about" for estimated times and "Sent N late" when delivery
+  was delayed. Wording changes need no USB redeploy.
+- The history files are the outbox. `dock-notify-cursor.json` (at most 128
+  bytes) records the last acknowledged change; only a `delivered` reply moves
+  it. Each retry uses a new request ID, so a failed Telegram send is retried.
+- `NOTIFY_CONFIG.py` holds the URL and HMAC secret and is git-ignored.
+  `notify-ca.pem` is the public CA bundle for TLS verification.
 
 ## Test on the host
 
 ```sh
 python3 -I tests/docklog_sim.py
 python3 -I tests/host_sim.py
+TZ=UTC python3 -I tests/docknotify_sim.py
+TZ=UTC python3 -I tests/notify_host_sim.py
+python3 -I tests/receiver_format_sim.py
 ```
 
 Runs the real `main.py` under CPython against stubbed board modules
